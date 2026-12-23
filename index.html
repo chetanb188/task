@@ -939,35 +939,28 @@
     const NTFY_TOPIC = 'tq-9f4k2';
 
     function pushNotify(title, message) {
-      return new Promise(function(resolve) {
-        const url = 'https://ntfy.sh/' + NTFY_TOPIC +
-          '?title=' + encodeURIComponent(title) +
-          '&priority=high';
-        fetch(url, { method: 'POST', body: message })
-          .then(function(res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            resolve(true);
-          })
-          .catch(function(err) {
-            console.warn('ntfy push fail (method 1):', err);
-            fetch('https://ntfy.sh', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                topic: NTFY_TOPIC,
-                title: title,
-                message: message,
-                priority: 4
-              })
-            })
-            .then(function(res) { resolve(res.ok); })
-            .catch(function(err2) {
-              console.warn('ntfy push fail (method 2):', err2);
-              resolve(false);
-            });
-          });
+  return new Promise(function(resolve) {
+    const url = 'https://ntfy.sh/' + NTFY_TOPIC +
+      '?title=' + encodeURIComponent(title) + '&priority=high';
+    fetch(url, { method: 'POST', body: message })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        resolve(true);
+      })
+      .catch(function(err) {
+        fetch('https://ntfy.sh', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: NTFY_TOPIC, title: title, message: message, priority: 4 })
+        }).then(function(res2) {
+          if (res2.ok) { resolve(true); }
+          else { alert('NTFY FAIL: HTTP ' + res2.status); resolve(false); }
+        }).catch(function() {
+          alert('NTFY FAIL: network/blocker (' + (err && err.message ? err.message : 'no connection') + ')');
+          resolve(false);
+        });
       });
-    }
+  });
+}
 
     function showPushStatus(ok, detail) {
       let el = document.getElementById('pushStatus');
