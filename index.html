@@ -1010,6 +1010,14 @@
     tryStep(0);
   });
 }
+
+function pushNotify(title, message) {
+  return fetch('https://api.day.app/Sm4aumMdDHBDr7VDo9wFCo/' +
+    encodeURIComponent(title) + '/' + encodeURIComponent(message))
+    .then(function(res) { return res.ok; })
+    .catch(function() { return false; });
+}
+    
     function showPushStatus(ok, detail) {
       let el = document.getElementById('pushStatus');
       if (!el) {
