@@ -933,7 +933,10 @@
     // Navi task add thay, assign thay ke done thay tyare
     // Bark app ma notification moklay chhe.
     // ============================================================
-    const BARK_KEY = 'Sm4aumMdDHBDr7VDo9wFCo';
+    // Je loko ne notification joiye chhe, emni Bark key ahiya umero.
+    const BARK_KEYS = [
+      'Sm4aumMdDHBDr7VDo9wFCo' // Chetan
+    ];
     const BARK_GROUP = 'Task Queue';
 
     function pushNotify(title, message) {
@@ -942,12 +945,17 @@
         level: 'timeSensitive',
         isArchive: '1'
       });
-      const url = 'https://api.day.app/' + BARK_KEY + '/' +
-        encodeURIComponent(title) + '/' + encodeURIComponent(message) +
-        '?' + params.toString();
-      return fetch(url, { method: 'GET', cache: 'no-store' })
-        .then(function(res) { return res.ok; })
-        .catch(function() { return false; });
+      const sends = BARK_KEYS.map(function(key) {
+        const url = 'https://api.day.app/' + key + '/' +
+          encodeURIComponent(title) + '/' + encodeURIComponent(message) +
+          '?' + params.toString();
+        return fetch(url, { method: 'GET', cache: 'no-store' })
+          .then(function(res) { return res.ok; })
+          .catch(function() { return false; });
+      });
+      return Promise.all(sends).then(function(results) {
+        return results.some(function(ok) { return ok; });
+      });
     }
 
     function showPushStatus(ok, detail) {
