@@ -932,18 +932,15 @@
     // PUSH NOTIFICATION (Bark)
     // Navi task add thay, assign thay ke done thay tyare
     // Bark app ma notification moklay chhe.
-    // Notification par tap karta Task Queue page khule chhe.
     // ============================================================
     const BARK_KEY = 'Sm4aumMdDHBDr7VDo9wFCo';
     const BARK_GROUP = 'Task Queue';
-    const TASK_PAGE_URL = 'https://chetanb188.github.io/task/';
 
     function pushNotify(title, message) {
       const params = new URLSearchParams({
         group: BARK_GROUP,
         level: 'timeSensitive',
-        isArchive: '1',
-        url: TASK_PAGE_URL
+        isArchive: '1'
       });
       const url = 'https://api.day.app/' + BARK_KEY + '/' +
         encodeURIComponent(title) + '/' + encodeURIComponent(message) +
