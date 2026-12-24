@@ -829,9 +829,60 @@
     from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  /* PIN gate */
+  .pin-gate { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .pin-gate.hidden { display: none; }
+  .pin-box { width: 100%; max-width: 320px; text-align: center; }
+  .pin-box h2 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 8px; font-size: 24px; }
+  .pin-box p { color: var(--ink-dim); margin: 0 0 20px; font-size: 14px; }
+  .pin-input { width: 100%; padding: 16px; font-size: 28px; letter-spacing: 12px; text-align: center; border-radius: var(--radius); border: 1px solid var(--glass-border); background: var(--surface); color: var(--ink); outline: none; }
+  .pin-input:focus { border-color: var(--infra); }
+  .pin-btn { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: 600; border: 0; border-radius: var(--radius); background: var(--accent-gradient); color: #fff; cursor: pointer; }
+  .pin-error { min-height: 20px; margin-top: 12px; color: var(--red); font-size: 14px; }
 </style>
 </head>
 <body>
+
+  <div class="pin-gate" id="pinGate">
+    <div class="pin-box">
+      <h2>Task Queue</h2>
+      <p>PIN nakho</p>
+      <input class="pin-input" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN" />
+      <button class="pin-btn" id="pinBtn" type="button">Kholo</button>
+      <div class="pin-error" id="pinError"></div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var PIN_HASH = 'e28465852e321420eda5a092f51aa30943ea87b958a559deea4f943f964c4259';
+      var gate = document.getElementById('pinGate');
+      var input = document.getElementById('pinInput');
+      var error = document.getElementById('pinError');
+      try {
+        if (localStorage.getItem('taskq-pin') === PIN_HASH) { gate.classList.add('hidden'); return; }
+      } catch (e) {}
+      setTimeout(function() { input.focus(); }, 100);
+      function check() {
+        var pin = input.value.trim();
+        if (!pin) return;
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode('taskq-' + pin)).then(function(buf) {
+          var hash = Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+          if (hash === PIN_HASH) {
+            try { localStorage.setItem('taskq-pin', PIN_HASH); } catch (e) {}
+            gate.classList.add('hidden');
+          } else {
+            error.textContent = 'Khoto PIN chhe, fari try karo.';
+            input.value = '';
+            input.focus();
+          }
+        });
+      }
+      document.getElementById('pinBtn').addEventListener('click', check);
+      input.addEventListener('keydown', function(e) { if (e.key === 'Enter') check(); });
+      input.addEventListener('input', function() { if (input.value.length === 4) check(); });
+    })();
+  </script>
   <div class="app" id="appRoot">
     <header>
       <div class="header-left">
